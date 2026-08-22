@@ -2,9 +2,7 @@
 
 Browser-only combo-line splitter. Paste `field:field:field…` lines, review a table, copy a column, or export generic CSV/JSON and optional Bitwarden / KeePassXC / 1Password CSV.
 
-**GitHub Pages:** [accstall.github.io/accstall-account-line-parser](https://accstall.github.io/accstall-account-line-parser/)
-
-**Accstall.com:** [accstall.com/en/tools/account-line-parser](https://accstall.com/en/tools/account-line-parser)
+**Live demo:** [accstall.com/en/tools/account-line-parser](https://accstall.com/en/tools/account-line-parser)
 
 ## Privacy contract
 
