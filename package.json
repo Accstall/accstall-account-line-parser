@@ -1,0 +1,10 @@
+{
+  "name": "accstall-account-line-parser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only combo-line splitter with CSV/JSON export.",
+  "scripts": {
+    "test": "node test/vectors.js"
+  }
+}

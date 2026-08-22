@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account Line Parser — Accstall</title>
+  <meta name="description" content="Split field:field lines into a table. Export CSV or JSON. Browser-only. Nothing is uploaded.">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <main class="wrap" x-data="accstallLineParser()">
+    <header class="hero">
+      <p class="brand">Accstall</p>
+      <h1>Account Line Parser</h1>
+      <p>Paste many <code>field:field:field…</code> lines. Split into a table, copy one column, or export CSV/JSON. The split limit keeps leftover delimiters in the last column — so a password or cookie JSON that contains <code>:</code> does not explode the row.</p>
+    </header>
+
+    <section class="card privacy">
+      <h2>Privacy</h2>
+      <ul>
+        <li>Runs in the browser. Paste is not uploaded, logged, or written to storage.</li>
+        <li>Split limit: the first N−1 delimiters split; everything after stays in the last column.</li>
+        <li>CSV/JSON downloads are plaintext credentials on disk. Delete them after import.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <label for="raw">Paste lines</label>
+      <textarea id="raw" x-model="raw" rows="8" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="username:password:email:email_password:totp"></textarea>
+      <p class="err" x-show="tooLarge" x-cloak>Input is too large (2 MB or 50,000 lines). Reduce the list.</p>
+
+      <div class="row" style="margin-top:0.9rem">
+        <label>Delimiter
+          <select x-model="delimiterChoice">
+            <option value=":">:</option>
+            <option value=",">,</option>
+            <option value=";">;</option>
+            <option value="tab">Tab</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label x-show="delimiterChoice === 'custom'" x-cloak>Custom delimiter
+          <input type="text" x-model="customDelimiter" maxlength="4">
+        </label>
+        <label>Column count
+          <input type="number" min="1" max="12" x-model.number="splitLimit">
+        </label>
+        <label>Export as
+          <select x-model="exportTarget">
+            <option value="table">Table CSV</option>
+            <option value="bitwarden">Bitwarden CSV</option>
+            <option value="keepass">KeePassXC CSV</option>
+            <option value="onepassword">1Password CSV</option>
+          </select>
+        </label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" x-model="trimEdges"> Trim field edges</label>
+        <label><input type="checkbox" x-model="dedupe"> Remove duplicate lines</label>
+        <label><input type="checkbox" x-model="sortRows"> Sort by first column</label>
+        <label><input type="checkbox" x-model="includeBom"> UTF-8 BOM</label>
+      </div>
+      <div class="actions" style="margin-top:1rem">
+        <button type="button" @click="downloadCsv()">Download CSV</button>
+        <button type="button" @click="downloadJson()" style="background:#2d3430">Download JSON</button>
+      </div>
+      <p class="warn">CSV files store passwords in plain text. Delete the file after importing it into your password manager.</p>
+    </section>
+
+    <section class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <template x-for="(col, i) in columns" :key="col">
+              <th>
+                <span x-text="col"></span>
+                <button type="button" style="margin-left:0.35rem;padding:0.15rem 0.4rem;font-size:0.7rem" @click="copyColumn(i)">
+                  <span x-show="copied !== 'col-' + i">Copy</span>
+                  <span x-show="copied === 'col-' + i" x-cloak>Copied</span>
+                </button>
+              </th>
+            </template>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="row in rows" :key="row.index">
+            <tr>
+              <td x-text="row.index"></td>
+              <template x-for="(cell, i) in row.cells" :key="i">
+                <td style="font-family:var(--mono);word-break:break-all" x-text="cell"></td>
+              </template>
+              <td><span class="badge" x-show="row.warning" x-text="row.warning"></span></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="notes">
+      <p>Open this <code>index.html</code> locally. Empty field ≠ missing column: <code>user::email</code> keeps an empty password; <code>user:email</code> is a short row and is flagged, not dropped.</p>
+      <p><a href="https://accstall.com/en/tools/account-line-parser">Live demo on accstall.com</a></p>
+      <p>Sister tools:
+        <a href="https://github.com/Accstall/accstall-2fa-generator">2FA generator</a> ·
+        <a href="https://github.com/Accstall/accstall-cookie-converter">cookie converter</a>
+      </p>
+    </section>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script defer src="vendor/alpine.min.js"></script>
+</body>
+</html>
